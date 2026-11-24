@@ -1,6 +1,6 @@
 abstract class LibraryItem {
-    private String ID;
-    private String title;
+    String ID;
+    String title;
 
     protected LibraryItem(String id, String title) {
         this.ID = id;
@@ -24,7 +24,7 @@ interface Borrowable {
 }
 
 class ReferenceBook extends LibraryItem {
-    private String author;
+    String author;
 
     ReferenceBook(String ID, String title, String author) {
         super(ID, title);
@@ -37,7 +37,7 @@ class ReferenceBook extends LibraryItem {
 }
 
 class Book extends LibraryItem implements Borrowable {
-    private String author;
+    String author;
 
     Book(String ID, String title, String author) {
         super(ID, title);
@@ -54,7 +54,7 @@ class Book extends LibraryItem implements Borrowable {
 }
 
 class Magazine extends LibraryItem implements Borrowable {
-    private String issue;
+    String issue;
 
     Magazine(String ID, String title, String issue) {
         super(ID, title);
@@ -71,8 +71,8 @@ class Magazine extends LibraryItem implements Borrowable {
 }
 
 abstract class Member {
-    private String ID;
-    private String name;
+    String ID;
+    String name;
 
     protected Member(String ID, String name) {
         this.ID = ID;
@@ -130,6 +130,32 @@ class Faculty extends Member{
 
     public int getLoanPeriod(){
         return 30;
+    }
+}
+
+class Loan {
+    LibraryItem item;
+    Member member;
+    int borrowDay;
+    int dueDay;
+    int finePerDay;
+    public Loan(LibraryItem item,Member member,int borrowDay){
+        this.item = item;
+        this.member = member;
+        this.borrowDay = borrowDay;
+        this.dueDay = borrowDay + member.getLoanPeriod();
+        if(item instanceof Borrowable ib){
+            finePerDay = ib.getFinePerDay();
+        }else finePerDay = 0;
+    }
+
+    public int daysLate(int today){
+        if(today < dueDay) return 0;
+        return today - dueDay;
+    }
+
+    public int fine(int today){
+        return finePerDay * (daysLate(today));
     }
 }
 
