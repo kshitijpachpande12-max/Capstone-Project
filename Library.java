@@ -18,6 +18,42 @@ abstract class LibraryItem {
     abstract public String getType();
 }
 
+class MemberNotFoundException extends Exception{
+    MemberNotFoundException(String msg){
+        super(msg);
+    }
+}
+
+class ItemNotFoundException extends Exception{
+    ItemNotFoundException(String msg){
+        super(msg);
+    }
+}
+
+class ItemNotAvailable extends Exception{
+    ItemNotAvailable(String msg){
+        super(msg);
+    }
+}
+
+class BorrowLimitExceededException extends Exception{
+    BorrowLimitExceededException(String msg){
+        super(msg);
+    }
+}
+
+class ItemNotOnLoanException extends Exception{
+    ItemNotOnLoanException(String msg){
+        super(msg);
+    }
+}
+
+class InvalidInputException extends Exception{
+    InvalidInputException(String msg){
+        super(msg);
+    }
+}
+
 interface Borrowable {
     int getFinePerDay();
 
