@@ -1,3 +1,5 @@
+import java.util.*;
+
 abstract class LibraryItem {
     String ID;
     String title;
@@ -196,5 +198,9 @@ class Loan {
 }
 
 public class Library {
-
+    Map<String,LibraryItem> items;
+    Map<String,Member> members;
+    Map<String,Loan> loans;
+    int today = 0;
+    
 }
