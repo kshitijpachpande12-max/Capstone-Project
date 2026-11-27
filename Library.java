@@ -32,37 +32,43 @@ abstract class LibraryItem {
     abstract public String getType();
 }
 
-class MemberNotFoundException extends Exception{
+class LibraryException extends Exception{
+    LibraryException(String msg){
+        super(msg);
+    }
+}
+
+class MemberNotFoundException extends LibraryException{
     MemberNotFoundException(String msg){
         super(msg);
     }
 }
 
-class ItemNotFoundException extends Exception{
+class ItemNotFoundException extends LibraryException{
     ItemNotFoundException(String msg){
         super(msg);
     }
 }
 
-class ItemNotAvailable extends Exception{
+class ItemNotAvailable extends LibraryException{
     ItemNotAvailable(String msg){
         super(msg);
     }
 }
 
-class BorrowLimitExceededException extends Exception{
+class BorrowLimitExceededException extends LibraryException{
     BorrowLimitExceededException(String msg){
         super(msg);
     }
 }
 
-class ItemNotOnLoanException extends Exception{
+class ItemNotOnLoanException extends LibraryException{
     ItemNotOnLoanException(String msg){
         super(msg);
     }
 }
 
-class InvalidInputException extends Exception{
+class InvalidInputException extends LibraryException{
     InvalidInputException(String msg){
         super(msg);
     }
@@ -255,7 +261,7 @@ public class Library {
         members.put(member.getID(), member);
     }
 
-    public int borrow(String memberID, String itemID) throws MemberNotFoundException, ItemNotFoundException,ItemNotAvailable,BorrowLimitExceededException{
+    public int borrow(String memberID, String itemID) throws LibraryException{
         if(!items.containsKey(itemID)){
             throw new ItemNotFoundException("item " + itemID + " not found");
         }
@@ -280,7 +286,7 @@ public class Library {
         return loans.get(itemID).getDueDay();
     }
 
-    public int returnItem(String itemID) throws ItemNotFoundException,ItemNotOnLoanException{
+    public int returnItem(String itemID) throws LibraryException{
         if(!items.containsKey(itemID)){
             throw new ItemNotFoundException("item " + itemID + " not found");
         }
@@ -320,6 +326,23 @@ public class Library {
         }
         result.sort(
         Comparator.comparing((Loan t) -> t.getDueDay()).thenComparing(t -> t.getItem().getID()));
+        return result;
+    }
+
+    public List<Loan> overdue(){
+        List<Loan> result= new ArrayList<>();
+        for(Loan l : loans.values()){
+            if(l.getDueDay() > today){
+                result.add(l);
+            }
+        }
+        result.sort(Comparator.comparing((Loan t)->t.getDueDay()).thenComparing((Loan t)-> t.getItem().getID()));
+        return result;
+    }
+
+    public List<LibraryItem> inventory(){
+        List<LibraryItem> result = new ArrayList<>();
+        result = items.values().stream().sorted(Comparator.comparing((LibraryItem t)->t.getID())).toList();
         return result;
     }
 }
