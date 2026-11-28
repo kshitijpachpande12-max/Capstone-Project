@@ -1,0 +1,43 @@
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK
+OK due on day 14
+OK reserved
+OK reserved
+ERROR T1 already reserved B1
+ERROR S1 already has B1
+ERROR B2 is available
+ERROR R1 cannot be borrowed
+ERROR item B9 not found
+ERROR member X9 not found
+OK today is day 20
+OK fine 12, issued to T1 due on day 41
+ERROR T1 already has B1
+OK due on day 34
+OK due on day 34
+OK due on day 34
+ERROR S2 has reached the limit of 3
+OK due on day 50
+OK reserved
+OK reserved
+OK today is day 25
+OK fine 0, issued to S1 due on day 39
+OK fine 0
+ERROR B2 is not on loan
+OK fine 0, issued to S2 due on day 39
+B1|BOOK|ON_LOAN|T1
+B2|BOOK|AVAILABLE
+B3|BOOK|ON_LOAN|S2
+B4|BOOK|ON_LOAN|S2
+M1|MAGAZINE|ON_LOAN|S2
+R1|REFERENCE|NOT_BORROWABLE
+B3|The Art of Computer Programming|34
+M1|Resonance|34
+B4|Compilers: Principles, Techniques, and Tools|39
