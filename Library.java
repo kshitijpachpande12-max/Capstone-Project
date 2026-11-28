@@ -15,6 +15,26 @@ abstract class LibraryItem {
         return ID;
     }
 
+    public void reserve(Member member){
+        reservations.add(member);
+    }
+
+    public Member getNext(){
+        Iterator<Member> it = reservations.iterator();
+        while(it.hasNext()){
+            Member member = it.next();
+            if(member.getMaxItems() - member.getNumberOfBorrowedItems() != 0) {
+                it.remove();
+                return member;
+            }
+        }
+        return null;
+    }
+
+    public boolean hasReserved(Member member){
+        return reservations.contains(member);
+    }
+
     public String getTitle() {
         return title;
     }
@@ -72,6 +92,12 @@ class ItemNotOnLoanException extends LibraryException{
 
 class InvalidInputException extends LibraryException{
     InvalidInputException(String msg){
+        super(msg);
+    }
+}
+
+class ReservationNotAllowed extends  LibraryException{
+    ReservationNotAllowed(String msg){
         super(msg);
     }
 }
@@ -342,6 +368,18 @@ public class Library {
         return result;
     }
 
+    static public void reserve(String memberID,String itemId) throws LibraryException{
+        if(!members.containsKey(memberID)) throw new MemberNotFoundException("member " + memberID + " not found");
+        Member member = members.get(memberID);
+        if(!items.containsKey(itemId)) throw new ItemNotFoundException("item " + itemId + " not found");
+        LibraryItem item = items.get(itemId);
+        if(!(item instanceof Borrowable)) throw new ItemNotAvailable(itemId + " cannot be borrowed");
+        if(!item.getStatus()) throw new ReservationNotAllowed(itemId + " is available");
+        if(loans.get(itemId).getMember() == member) throw new ReservationNotAllowed(memberID + " already has " + itemId);
+        if(item.hasReserved(member)) throw new ReservationNotAllowed(memberID + " already reserved " + itemId);
+        item.reserve(member);
+    }
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         while(sc.hasNextLine()){
@@ -418,7 +456,15 @@ public class Library {
                     try {
                         if(cmd.length!=2) throw new InvalidInputException("Unknown Command: Please try with proper command");
                         int c = returnItem(cmd[1]);
-                        System.out.println("OK fine " + c);
+                        System.out.print("OK fine " + c);
+                        LibraryItem item = items.get(cmd[1]);
+                        Member member = item.getNext();
+                        if(member == null){
+                            System.out.println();
+                        }else{
+                            int d = borrow(member.getID(), cmd[1]);
+                            System.out.println(", issued to" + member.getID() + " due on day " + d);
+                        }
                     } catch (LibraryException e) {
                         System.out.print("ERROR ");
                         System.out.println(e.getMessage());
@@ -493,6 +539,17 @@ public class Library {
                             }
                         }
                     } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                case "RESERVE":
+                    try {
+                        if(cmd.length!=3) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        reserve(cmd[1], cmd[2]);
+                        System.out.println("OK reserved");
+                    } catch (Exception e) {
                         System.out.print("ERROR ");
                         System.out.println(e.getMessage());
                     }
