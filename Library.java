@@ -4,9 +4,11 @@ abstract class LibraryItem {
     String ID;
     String title;
     boolean borrowed = false;
+    Queue<Member> reservations;
     protected LibraryItem(String id, String title) {
         this.ID = id;
         this.title = title;
+        reservations = new ArrayDeque<>();
     }
 
     public String getID() {
@@ -88,7 +90,7 @@ class ReferenceBook extends LibraryItem {
     }
 
     public String getType() {
-        return "ReferenceBook";
+        return "REFERENCEBOOK";
     }
 }
 
@@ -101,7 +103,7 @@ class Book extends LibraryItem implements Borrowable {
     }
 
     public String getType() {
-        return "Book";
+        return "BOOK";
     }
 
     public int getFinePerDay() {
@@ -118,7 +120,7 @@ class Magazine extends LibraryItem implements Borrowable {
     }
 
     public String getType() {
-        return "Magazine";
+        return "MAGAZINE";
     }
 
     public int getFinePerDay() {
@@ -242,26 +244,20 @@ class Loan {
 }
 
 public class Library {
-    Map<String,LibraryItem> items;
-    Map<String,Member> members;
-    Map<String,Loan> loans;
-    int today = 0;
-    
-    public Library(){
-        items = new HashMap<>();
-        members = new HashMap<>();
-        loans = new HashMap<>();
-    }
+    static Map<String,LibraryItem> items = new HashMap<>();
+    static Map<String,Member> members = new HashMap<>();
+    static Map<String,Loan> loans = new HashMap<>();
+    static int today = 0;
 
-    public void addItem(LibraryItem item){
+    static public void addItem(LibraryItem item){
          items.put(item.getID(), item);
     }
 
-    public void addMember(Member member){
+    static public void addMember(Member member){
         members.put(member.getID(), member);
     }
 
-    public int borrow(String memberID, String itemID) throws LibraryException{
+    static public int borrow(String memberID, String itemID) throws LibraryException{
         if(!items.containsKey(itemID)){
             throw new ItemNotFoundException("item " + itemID + " not found");
         }
@@ -286,13 +282,13 @@ public class Library {
         return loans.get(itemID).getDueDay();
     }
 
-    public int returnItem(String itemID) throws LibraryException{
+    static public int returnItem(String itemID) throws LibraryException{
         if(!items.containsKey(itemID)){
             throw new ItemNotFoundException("item " + itemID + " not found");
         }
         LibraryItem item = items.get(itemID);
         if(!item.getStatus()){
-            throw new ItemNotOnLoanException(itemID + "is not on loan");
+            throw new ItemNotOnLoanException(itemID + " is not on loan");
         }
         Loan loan = loans.get(itemID);
         int fine = loan.fine(today);
@@ -302,14 +298,14 @@ public class Library {
         return fine;
     }
 
-    public void advance(int days){
+    static public void advance(int days){
         today+=days;
     }
 
-    public List<LibraryItem> search(String title){
+    static public List<LibraryItem> search(String title){
         List<LibraryItem> result = new ArrayList<>();
         for(LibraryItem item : items.values()){
-            if(item.getTitle().toLowerCase().contains(title)){
+            if(item.getTitle().toLowerCase().contains(title.toLowerCase())){
                 result.add(item);
             }
         }
@@ -317,10 +313,10 @@ public class Library {
         return result;
     }
 
-    public List<Loan> loansOf(String memberID){
+    static public List<Loan> loansOf(String memberID){
         List<Loan> result = new ArrayList<>();
         for(Loan loan: loans.values()){
-            if(loan.getMember().getID() == memberID){
+            if(loan.getMember().getID().equals(memberID)){
                 result.add(loan);
             }
         }
@@ -329,10 +325,10 @@ public class Library {
         return result;
     }
 
-    public List<Loan> overdue(){
+    static public List<Loan> overdue(){
         List<Loan> result= new ArrayList<>();
         for(Loan l : loans.values()){
-            if(l.getDueDay() > today){
+            if(l.getDueDay() < today){
                 result.add(l);
             }
         }
@@ -340,9 +336,174 @@ public class Library {
         return result;
     }
 
-    public List<LibraryItem> inventory(){
+    static public List<LibraryItem> inventory(){
         List<LibraryItem> result = new ArrayList<>();
         result = items.values().stream().sorted(Comparator.comparing((LibraryItem t)->t.getID())).toList();
         return result;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        while(sc.hasNextLine()){
+            String[] cmd = sc.nextLine().split("\\|");
+            switch (cmd[0].toUpperCase()) {
+                case "ADD_BOOK":
+                    try {
+                        if(cmd.length !=4) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        addItem(new Book(cmd[1], cmd[2], cmd[3]));
+                        System.out.println("OK");
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+                
+                case "ADD_MAGAZINE":
+                    try {
+                        if(cmd.length !=4) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        addItem(new Magazine(cmd[1], cmd[2], cmd[3]));
+                        System.out.println("OK");
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+                
+                case "ADD_REFERENCE":
+                    try {
+                        if(cmd.length !=4) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        addItem(new ReferenceBook(cmd[1], cmd[2], cmd[3]));
+                        System.out.println("OK");
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                case "ADD_MEMBER":
+                    try {
+                        if(cmd.length !=4) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        switch (cmd[3].toUpperCase()) {
+                            case "STUDENT":
+                                addMember(new Student(cmd[1], cmd[2]));
+                                break;
+                            case "STAFF":
+                                addMember(new Staff(cmd[1], cmd[2]));
+                                break;
+                            case "FACULTY":
+                                addMember(new Faculty(cmd[1], cmd[2]));
+                                break;
+                            default:
+                                throw new InvalidInputException("Please choose a valid member type");
+                        }
+                        System.out.println("OK");
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+                
+                case "BORROW":
+                    try {
+                        if(cmd.length!=3)throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        int c = borrow(cmd[1], cmd[2]);
+                        System.out.println("OK due on day " + c);
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                case "RETURN":
+                    try {
+                        if(cmd.length!=2) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        int c = returnItem(cmd[1]);
+                        System.out.println("OK fine " + c);
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                case "ADVANCE":
+                    try {
+                        if(cmd.length!=2) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        int c = Integer.parseInt(cmd[1]);
+                        advance(c);
+                        System.out.println("OK today is day " + today);
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }catch (Exception e){
+                        System.out.print("ERROR ");
+                        System.out.println("Please enter valid number of days to advance");
+                    }
+                    break;
+                
+                case "SEARCH":
+                    try {
+                        if(cmd.length!=2) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        List<LibraryItem> result = search(cmd[1]);
+                        if(result.size()==0) {System.out.println("NONE");break;}
+                        result.forEach(t -> System.out.println(t.getID() + "|" + t.getType() + "|" + t.getTitle()));
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                case "LOANS":
+                    try {
+                        if(cmd.length!=2) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        List<Loan> result = loansOf(cmd[1]);
+                        if(result.size()==0) {System.out.println("NONE");break;}
+                        result.forEach(t->System.out.println(t.getItem().getID() + "|" + t.getItem().getTitle() + "|" + t.getDueDay()));
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                case "OVERDUE":
+                    try {
+                        if(cmd.length!=1) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        List<Loan> result = overdue();
+                        if(result.size()==0) {System.out.println("NONE");break;}
+                        result.forEach(t->System.out.println(t.getItem().getID() + "|" + t.getMember().getID() + "|" + t.daysLate(today) + "|" + t.fine(today)));
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+                
+                case "INVENTORY":
+                    try {
+                        if(cmd.length!=1) throw new InvalidInputException("Unknown Command: Please try with proper command");
+                        List<LibraryItem> result = inventory();
+                        if(result.size()==0) {System.out.println("NONE");break;}
+                        for(LibraryItem item : result){
+                            if(item instanceof Borrowable){
+                                if(item.getStatus()){
+                                    System.out.println(item.getID() + "|" + item.getType() + "|ON_LOAN|" + loans.get(item.getID()).getMember().getID());
+                                }else{
+                                    System.out.println(item.getID() + "|" + item.getType() + "|AVAILABLE");
+                                }
+                            }else{
+                                System.out.println(item.getID() + "|" + item.getType() + "|NOT_BORROWABLE");
+                            }
+                        }
+                    } catch (LibraryException e) {
+                        System.out.print("ERROR ");
+                        System.out.println(e.getMessage());
+                    }
+                    break;
+
+                default:
+                    System.out.print("ERROR ");
+                    System.out.println("Unknown Command: Please try with proper command");
+                    break;
+            }
+        }
+        sc.close();
     }
 }
