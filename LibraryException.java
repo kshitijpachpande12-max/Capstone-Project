@@ -16,8 +16,8 @@ class ItemNotFoundException extends LibraryException{
     }
 }
 
-class ItemNotAvailable extends LibraryException{
-    ItemNotAvailable(String msg){
+class ItemNotAvailableException extends LibraryException{
+    ItemNotAvailableException(String msg){
         super(msg);
     }
 }
@@ -40,8 +40,8 @@ class InvalidInputException extends LibraryException{
     }
 }
 
-class ReservationNotAllowed extends  LibraryException{
-    ReservationNotAllowed(String msg){
+class ReservationNotAllowedException extends  LibraryException{
+    ReservationNotAllowedException(String msg){
         super(msg);
     }
 }
