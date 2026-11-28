@@ -41,3 +41,5 @@ R1|REFERENCE|NOT_BORROWABLE
 B3|The Art of Computer Programming|34
 M1|Resonance|34
 B4|Compilers: Principles, Techniques, and Tools|39
+ERROR Unknown Command: Please try with proper command
+ERROR Unknown Command: Please try with proper command
