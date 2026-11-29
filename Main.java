@@ -89,7 +89,7 @@ public class Main {
                         int c = library.returnItem(cmd[1]);
                         System.out.print("OK fine " + c);
                         LibraryItem item = library.items.get(cmd[1]);
-                        Member member = item.getNext();
+                        Member member = ((Borrowable)item).getNext();
                         if (member == null) {
                             System.out.println();
                         } else {
@@ -107,6 +107,7 @@ public class Main {
                         if (cmd.length != 2)
                             throw new InvalidInputException("Unknown Command: Please try with proper command");
                         int c = Integer.parseInt(cmd[1]);
+                        if(c <=0) throw new NumberFormatException();
                         library.advance(c);
                         System.out.println("OK today is day " + library.today);
                     } catch (LibraryException e) {
@@ -179,7 +180,7 @@ public class Main {
                         }
                         for (LibraryItem item : result) {
                             if (item instanceof Borrowable) {
-                                if (item.getStatus()) {
+                                if (((Borrowable)item).getStatus()) {
                                     System.out.println(item.getID() + "|" + item.getType() + "|ON_LOAN|"
                                             + library.loans.get(item.getID()).getMember().getID());
                                 } else {

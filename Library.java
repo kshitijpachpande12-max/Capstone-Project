@@ -27,14 +27,14 @@ public class Library {
         if(!(item instanceof Borrowable)){
             throw new ItemNotAvailableException(itemID + " cannot be borrowed");
         }
-        if(item.getStatus()){
+        if(((Borrowable)item).getStatus()){
             throw new ItemNotAvailableException(itemID + " is on loan");
         }
         if(member.getNumberOfBorrowedItems() == member.getMaxItems()){
             throw new BorrowLimitExceededException(memberID + " has reached the limit of " + member.getMaxItems());
         }
         loans.put(itemID, new Loan(item, member, today));
-        item.setBorrowed();
+        ((Borrowable)item).setBorrowed();
         member.Borrowed();
         return loans.get(itemID).getDueDay();
     }
@@ -44,13 +44,13 @@ public class Library {
             throw new ItemNotFoundException("item " + itemID + " not found");
         }
         LibraryItem item = items.get(itemID);
-        if(!item.getStatus()){
+        if(!((Borrowable)item).getStatus()){
             throw new ItemNotOnLoanException(itemID + " is not on loan");
         }
         Loan loan = loans.get(itemID);
         int fine = loan.fine(today);
         loan.getMember().returned();
-        loan.getItem().returned();
+        ((Borrowable)loan.getItem()).returned();
         loans.remove(itemID);
         return fine;
     }
@@ -106,9 +106,9 @@ public class Library {
         if(!items.containsKey(itemId)) throw new ItemNotFoundException("item " + itemId + " not found");
         LibraryItem item = items.get(itemId);
         if(!(item instanceof Borrowable)) throw new ItemNotAvailableException(itemId + " cannot be borrowed");
-        if(!item.getStatus()) throw new ReservationNotAllowedException(itemId + " is available");
+        if(!((Borrowable)item).getStatus()) throw new ReservationNotAllowedException(itemId + " is available");
         if(loans.get(itemId).getMember() == member) throw new ReservationNotAllowedException(memberID + " already has " + itemId);
-        if(item.hasReserved(member)) throw new ReservationNotAllowedException(memberID + " already reserved " + itemId);
-        item.reserve(member);
+        if(((Borrowable)item).hasReserved(member)) throw new ReservationNotAllowedException(memberID + " already reserved " + itemId);
+        ((Borrowable)item).reserve(member);
     }
 }
